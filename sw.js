@@ -1,5 +1,5 @@
 // Bump VERSION whenever a file changes so phones pick up the new games.
-const VERSION = 'nora-arcade-v1';
+const VERSION = 'nora-arcade-v2';
 const FILES = ['./', './index.html', './fredoka.woff2', './manifest.webmanifest',
   './icon-180.png', './icon-192.png', './icon-512.png'];
 
