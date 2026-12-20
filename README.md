@@ -1,6 +1,6 @@
 # Nora's Arcade
 
-Fourteen tap-only games for a four-year-old. Works offline once it has been opened once.
+Fifteen tap-only games for a four-year-old. Works offline once it has been opened once.
 
 **Play:** https://sirwillson1991.github.io/Nora-Arcade/
 
