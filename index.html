@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Nora's arcade</title>
-<meta name="claude:search" content="A tap-only arcade of 15 games for a preschooler with a scrolling picture menu: Peekaboo Forest, Princess Party dress-up, Animal Match memory cards, Silly Coaster, Berry Count, Alphabet Parade, Find the Letter, Silly Faces, Bubble Bath Pop, Shape Castle, Color Paint Splat, Dance Freeze, Feed the Unicorn and Bedtime Lights connect-the-stars, Water Bubble Toss (pump water to float balls into cups). Bright flat vector cartoon art with hooded forest friends and a curly red-haired princess, spoken prompts and cheerful sounds.">
+<meta name="claude:search" content="A tap-only arcade of 17 games for a preschooler with a scrolling picture menu: Peekaboo Forest, Princess Party dress-up, Animal Match memory cards, Silly Coaster, Berry Count, Alphabet Parade, Find the Letter, Silly Faces, Bubble Bath Pop, Shape Castle, Color Paint Splat, Dance Freeze, Feed the Unicorn and Bedtime Lights connect-the-stars, Water Bubble Toss (pump water to float balls into cups), Tic-Tac-Toe and Connect Four (against a friendly bear or a friend). Bright flat vector cartoon art with hooded forest friends and a curly red-haired princess, spoken prompts and cheerful sounds.">
 <meta name="theme-color" content="#ff8cc2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -241,6 +241,20 @@ h1{padding:0 70px}
 .zt{animation:zfl 2.4s ease-in-out infinite}
 @keyframes zfl{0%{opacity:0;transform:translate(0,0)}30%{opacity:1}100%{opacity:0;transform:translate(24px,-50px)}}
 
+/* tic-tac-toe and connect four */
+#tt{background:linear-gradient(#ffe1f4,#c9b8ff)}
+#c4{background:linear-gradient(#fff3b0,#ffc3e1)}
+#tt [data-m],#c4 [data-m],.rgp{cursor:pointer}
+.rgn{animation:rgn .35s cubic-bezier(.3,1.7,.5,1)}
+@keyframes rgn{from{transform:scale(.2)}}
+.rgd{animation:rgd .75s}
+@keyframes rgd{0%{transform:translateY(var(--d));animation-timing-function:cubic-bezier(.5,0,.9,.6)}60%{transform:none;animation-timing-function:ease-out}76%{transform:translateY(-16px);animation-timing-function:ease-in}100%{transform:none}}
+.rgy{animation:rgy .4s ease-in-out infinite alternate}
+@keyframes rgy{from{transform:rotate(-7deg)}to{transform:rotate(7deg) scale(1.12)}}
+.rgt{animation:rgt .8s ease-in-out infinite alternate}
+@keyframes rgt{to{transform:translateY(-9px)}}
+.rgh{animation:rgh .6s ease-in-out infinite alternate}
+@keyframes rgh{from{transform:scale(.7);opacity:.55}}
 /* shared level bar */
 .lvb{position:absolute;top:max(22px,calc(env(safe-area-inset-top) + 10px));left:50%;transform:translateX(-50%);display:flex;gap:2px;background:#ffffff90;padding:5px 8px;border-radius:30px;z-index:15}
 .lvb.bot{top:auto;bottom:max(8px,env(safe-area-inset-bottom))}
@@ -1069,6 +1083,107 @@ function wbDraw(){
 }
 START.wb=wbStart;RELV.wb=wbStart;
 addCard('wb','Water Bubble Toss',`<rect width="300" height="255" fill="#ffd1e8"/><rect x="70" y="18" width="160" height="22" rx="10" fill="#5ccfdc"/><rect x="78" y="36" width="144" height="132" rx="10" fill="#aee0ff"/><rect x="78" y="36" width="144" height="132" rx="10" fill="#ffffff30" stroke="#fff" stroke-width="4"/><path d="M98 98 v22 h30 v-22 M172 98 v22 h30 v-22 M135 76 v22 h30 v-22" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="113" cy="111" r="8" fill="#ffd23f"/><circle cx="150" cy="89" r="8" fill="#ff6fae"/><circle cx="104" cy="150" r="8" fill="#a66bff"/><circle cx="190" cy="140" r="8" fill="#4cc3ff"/><circle cx="196" cy="155" r="8" fill="#ffd23f"/>${[[120,60,5],[180,70,4],[160,130,6],[100,80,3]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#ffffff50" stroke="#fff" stroke-width="1.5"/>`).join('')}<path d="M60 168 H240 L256 236 H44Z" fill="#5ccfdc"/><circle cx="110" cy="205" r="20" fill="#ff5cad" stroke="#2f97a5" stroke-width="6"/><circle cx="190" cy="205" r="20" fill="#ff5cad" stroke="#2f97a5" stroke-width="6"/>`);
+
+/* ================= Tic-Tac-Toe and Connect Four ================= */
+// Both are "get N in a row" on a flat board of null/0/1: 0 = Nora (pink), 1 = the bear or a friend (blue).
+const TTL=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]],C4L=[];
+for(let r=0;r<6;r++)for(let c=0;c<7;c++)for(const [dc,dr] of [[1,0],[0,1],[1,1],[1,-1]]){const ec=c+dc*3,er=r+dr*3;if(ec<7&&er>=0&&er<6)C4L.push([0,1,2,3].map(k=>(r+dr*k)*7+c+dc*k))}
+const c4Land=(b,c)=>{for(let r=5;r>=0;r--)if(b[r*7+c]==null)return r*7+c;return null};
+const rowOf=(b,L)=>L.find(l=>b[l[0]]!=null&&l.every(i=>b[i]===b[l[0]]));
+const rowWin=(g,b,p)=>g.moves(b).find(m=>{b[m]=p;const w=rowOf(b,g.L);b[m]=null;return w});
+function rowScore(b,L,me){let s=0;for(const l of L){let a=0,o=0;for(const i of l){if(b[i]===me)a++;else if(b[i]!=null)o++}if(a&&!o)s+=a*a*a;else if(o&&!a)s-=o*o*o}return s}
+function rowSearch(g,b,me,d,lo,hi){
+  if(rowOf(b,g.L))return -1e4-d;const ms=g.moves(b);if(!ms.length)return 0;if(!d)return rowScore(b,g.L,me);
+  for(const m of ms){b[m]=me;const v=-rowSearch(g,b,1-me,d-1,-hi,-lo);b[m]=null;if(v>lo)lo=v;if(lo>=hi)break}return lo}
+// Bear's skill by level: [sees a win, sees a block, moves ahead, plays anywhere]. The last one never hits 0, so Nora can always win.
+function bearMove(g,b,[win,block,depth,slip]){
+  const ms=g.moves(b),w=rowWin(g,b,1),k=rowWin(g,b,0);
+  if(w!=null&&Math.random()<win)return w;if(k!=null&&Math.random()<block)return k;
+  if(!depth||Math.random()<slip)return pick(ms);
+  let best=-Infinity,out=[];for(const m of ms){b[m]=1;const v=-rowSearch(g,b,0,depth-1,-Infinity,Infinity);b[m]=null;if(v>best){best=v;out=[m]}else if(v===best)out.push(m)}return pick(out)}
+
+const PC=[['#ff6fae','#d23f86'],['#4cc3ff','#1d7fc4']];
+const smile=(c,s=1)=>`<g transform="scale(${s})"><circle cx="-11" cy="-5" r="5" fill="${c}"/><circle cx="11" cy="-5" r="5" fill="${c}"/><circle cx="-9.4" cy="-6.6" r="1.7" fill="#fff"/><circle cx="12.6" cy="-6.6" r="1.7" fill="#fff"/><path d="M-8 6 Q0 14 8 6" stroke="${c}" stroke-width="3.6" fill="none" stroke-linecap="round"/></g>`;
+// pieces are drawn about 100 wide, centered on 0,0
+const ttPiece=p=>p?`<circle r="37" fill="none" stroke="#1d7fc4" stroke-width="27"/><circle r="37" fill="none" stroke="#4cc3ff" stroke-width="19"/>${smile('#3a2040',.85)}`
+  :`<path d="M-34 -34 L34 34 M34 -34 L-34 34" stroke="#d23f86" stroke-width="34" stroke-linecap="round"/><path d="M-34 -34 L34 34 M34 -34 L-34 34" stroke="#ff6fae" stroke-width="26" stroke-linecap="round"/><circle r="22" fill="#ff6fae"/>${smile('#3a2040',.85)}`;
+const HEART='M0 24 C-36 -2 -22 -27 -8 -23 Q-2 -21 0 -13 Q2 -21 8 -23 C22 -27 36 -2 0 24Z';
+const c4Piece=p=>`<circle r="50" fill="${PC[p][1]}"/><circle r="43" fill="${PC[p][0]}"/>${p?`<path d="${starPath(0,2,30,14)}" fill="#fff" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>`:`<path d="${HEART}" fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>`}`;
+const bearHead=`<g transform="translate(-60,-62)">${fz('#4cc9f0','#a8754a')}</g>`,noraHead=()=>`<g transform="translate(0,6)">${phead()}</g>`,palHead=()=>`<g transform="translate(0,6)">${phead().replaceAll(HR[0],HR[1])}</g>`;
+
+function rowGame(id,g){
+  const S={b:[],turn:0,over:false,line:null,last:-1,pal:false,n:0,busy:false,hint:null};
+  const stat=()=>document.getElementById(id+'s');
+  mkScr(id,`<svg id="${id}s" class="full" preserveAspectRatio="xMidYMid meet"></svg>`);
+  function draw(){
+    const P=ORI(),W=P?640:1000,H=P?1000:640,svg=stat();svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+    const z=P?580:530,ox=P?30:235,oy=P?270:92,av=P?[[170,150],[470,150]]:[[118,280],[882,280]],[tx,ty]=P?[320,930]:[118,520];
+    let o=g.board(S,ox,oy,z);
+    av.forEach(([x,y],i)=>{const on=!S.over&&S.turn===i,won=S.over&&S.line&&S.b[S.line[0]]===i;
+      o+=`<g transform="translate(${x},${y})"><circle r="82" fill="#fff" stroke="${PC[i][0]}" stroke-width="${on||won?14:5}" ${on||won?'':'opacity=".75"'}/><g class="${won?'rgy':on?'rgt':''}"><g transform="scale(${i&&!S.pal?.95:1.25})">${i?(S.pal?palHead():bearHead):noraHead()}</g></g><g transform="translate(62,58)"><circle r="31" fill="#fff"/><g transform="scale(.44)">${g.piece(i)}</g></g></g>`});
+    // who to play with: the bear, or a friend
+    o+=`<g transform="translate(${tx},${ty})"><rect x="-102" y="-52" width="204" height="104" rx="52" fill="#ffffffa8"/>${[0,1].map(k=>`<g class="rgp" data-pal="${k}" role="button" aria-label="${k?'Play with a friend':'Play with Bear'}" transform="translate(${k?50:-50},0)"><circle r="44" fill="${S.pal==k?'#fff':'transparent'}" stroke="${S.pal==k?'#ffc93c':'transparent'}" stroke-width="7"/>${k?`<g transform="translate(-14,-2) scale(.5)">${noraHead()}</g><g transform="translate(15,6) scale(.5)">${palHead()}</g>`:`<g transform="scale(.56)">${bearHead}</g>`}</g>`).join('')}</g>`;
+    svg.innerHTML=o;
+  }
+  function start(){round++;S.b=Array(g.size).fill(null);S.over=false;S.line=S.hint=null;S.last=-1;S.busy=false;
+    // Nora goes first on the early levels, then they take turns
+    S.turn=!S.pal&&LV_(id)<4?0:S.n%2;draw();next()}
+  function next(){
+    if(S.pal)return;const r=round;
+    if(S.turn){S.busy=true;setTimeout(()=>{if(r!==round||!onScr(id))return;S.busy=false;put(bearMove(g,S.b,g.skill[LV_(id)]))},1100+rnd(500));return}
+    // a twinkle shows the good spot if she is stuck on an early level
+    if(LV_(id)<3){const t=S.last;setTimeout(()=>{if(r!==round||S.over||S.turn||t!==S.last)return;const a=rowWin(g,S.b,0),h=a!=null?a:rowWin(g,S.b,1);if(h==null)return;S.hint=h;S.last=-1;draw();S.last=t;snd.tink()},3500)}
+  }
+  function put(m){
+    const p=S.turn,r=round;S.b[m]=p;S.last=m;S.hint=null;S.line=rowOf(S.b,g.L)||null;g.sound(p);
+    if(S.line||!g.moves(S.b).length){S.over=true;const line=S.line;S.line=null;draw();S.line=line;setTimeout(()=>{if(r===round&&onScr(id))finish(p)},g.wait);return}
+    S.turn=1-p;draw();next();
+  }
+  function finish(p){
+    const r=round;S.n++;draw();
+    if(!S.line){snd.boing();say(pick(["It's a tie! Good game!","A tie! High five!"]))}
+    else if(p&&!S.pal){snd.boop();say(pick([`Bear got ${g.word} in a row! Let's play again!`,'Bear won that one! Try again, Nora!']))}
+    else{snd.fanfare();confetti(70);S.line.forEach(i=>{const e=stat().querySelector(`[data-p="${i}"]`);if(e){const q=e.getBoundingClientRect();burst(q.left+q.width/2,q.top+q.height/2)}});
+      say(S.pal?(p?'Blue wins! Hooray!':'Pink wins! Hooray!'):pick([`${g.word} in a row! You win, Nora!`,'You beat Bear! Hooray!','You did it, Nora!']));if(!S.pal)lvUp(id)}
+    setTimeout(()=>{if(r===round&&onScr(id))start()},3400);
+  }
+  stat().addEventListener('pointerdown',e=>{
+    const k=e.target.closest('.rgp');
+    if(k){const v=k.dataset.pal==='1';if(v===S.pal)return snd.tap();S.pal=v;S.n=0;snd.chime();start();say(v?'Play with a friend! Pink goes first!':'Play with Bear!');return}
+    const c=e.target.closest('[data-m]');if(!c||S.over||S.busy)return;
+    const m=g.tap(S.b,+c.dataset.m);if(m==null)return snd.boop();put(m)});
+  LVN[id]=g.skill.length;REORI[id]=()=>{S.hint=null;draw()};RELV[id]=start;
+  START[id]=()=>{S.n=0;S.pal=false;start();const r=round;setTimeout(()=>{if(r===round&&onScr(id))say(g.hello)},400)};
+}
+const twinkle=(x,y,s)=>`<g transform="translate(${x},${y}) scale(${s})" pointer-events="none"><g class="rgh"><path d="${starPath(0,0,46,21)}" fill="#ffe066" stroke="#fff" stroke-width="7" stroke-linejoin="round"/></g></g>`;
+
+rowGame('tt',{L:TTL,size:9,word:'three',wait:500,piece:ttPiece,hello:'Tic tac toe! Get three in a row!',
+  skill:[[0,0,0,1],[.2,.1,0,1],[.4,.25,0,1],[.6,.4,0,1],[.8,.55,0,1],[1,.7,0,1],[1,.8,2,.8],[1,.9,2,.7],[1,1,4,.6],[1,1,9,.5]],
+  moves:b=>b.flatMap((v,i)=>v==null?[i]:[]),tap:(b,m)=>b[m]==null?m:null,
+  sound:p=>p?tone(392,0,.25,'triangle',.2,523):tone(659,0,.25,'triangle',.2,880),
+  board(S,ox,oy,z){const u=z/3;let o=`<rect x="${ox}" y="${oy}" width="${z}" height="${z}" rx="46" fill="#ffffff" opacity=".55"/>`;
+    for(let i=0;i<9;i++){const x=ox+(i%3+.5)*u,y=oy+(Math.floor(i/3)+.5)*u,v=S.b[i],w=S.line&&S.line.includes(i),h=u/2-9;
+      o+=`<g data-m="${i}" transform="translate(${x},${y})"><rect x="${-u/2}" y="${-u/2}" width="${u}" height="${u}" fill="transparent"/><rect x="${-h}" y="${-h}" width="${h*2}" height="${h*2}" rx="34" fill="${w?'#fff3b0':'#fff'}" stroke="${w?'#ffc93c':'#e9d8ff'}" stroke-width="${w?10:5}"/>${v==null?'':`<g data-p="${i}" class="${w?'rgy':S.last===i?'rgn':''}"><g transform="scale(${u/138})">${ttPiece(v)}</g></g>`}</g>`;
+      if(S.hint===i)o+=twinkle(x,y,1)}
+    return o}});
+
+rowGame('c4',{L:C4L,size:42,word:'four',wait:900,piece:c4Piece,hello:'Drop the hearts! Get four in a row!',
+  skill:[[0,0,0,1],[.2,.15,0,1],[.4,.3,0,1],[.6,.45,0,1],[.8,.6,0,1],[1,.7,1,.6],[1,.8,1,.4],[1,.9,2,.35],[1,1,3,.25],[1,1,4,.15]],
+  moves:b=>[3,2,4,1,5,0,6].map(c=>c4Land(b,c)).filter(m=>m!=null),tap:c4Land,
+  sound:p=>{tone(p?500:700,0,.4,'sine',.16,p?200:280);tone(130,.42,.16,'sine',.3,80)},
+  board(S,ox,oy,z){const u=z/7,by=oy+u*.75,r=u*.41,bh=u*6,at=i=>[ox+(i%7+.5)*u,by+(Math.floor(i/7)+.5)*u];let o='',holes='';
+    o+=`<rect x="${ox+20}" y="${by+bh-8}" width="34" height="46" rx="12" fill="#6d4fd1"/><rect x="${ox+z-54}" y="${by+bh-8}" width="34" height="46" rx="12" fill="#6d4fd1"/><rect x="${ox}" y="${by}" width="${z}" height="${bh}" rx="34" fill="#efe6ff"/>`;
+    S.b.forEach((v,i)=>{const [x,y]=at(i);holes+=`M${x-r} ${y}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0Z`;
+      if(v!=null)o+=`<g data-p="${i}" transform="translate(${x},${y})"><g class="${S.last===i&&!S.line?'rgd':''}" style="--d:${-(y-oy+u*.2)}px"><g transform="scale(${r*1.05/50})">${c4Piece(v)}</g></g></g>`});
+    const R0=34;o+=`<path fill-rule="evenodd" fill="#9b7bff" stroke="#7a59e6" stroke-width="4" d="M${ox+R0} ${by}h${z-2*R0}a${R0} ${R0} 0 0 1 ${R0} ${R0}v${bh-2*R0}a${R0} ${R0} 0 0 1 ${-R0} ${R0}h${-(z-2*R0)}a${R0} ${R0} 0 0 1 ${-R0} ${-R0}v${-(bh-2*R0)}a${R0} ${R0} 0 0 1 ${R0} ${-R0}Z${holes}"/>`;
+    if(S.line)S.line.forEach(i=>{const [x,y]=at(i);o+=`<g transform="translate(${x},${y})"><g class="rgy"><g transform="scale(${r*1.12/50})">${c4Piece(S.b[i])}</g><circle r="${r*1.14}" fill="none" stroke="#ffc93c" stroke-width="8"/></g></g>`});
+    for(let c=0;c<7;c++){const m=c4Land(S.b,c);if(m!=null&&!S.over)o+=`<path d="M${ox+(c+.5)*u-15} ${oy+u*.3}h30l-15 20Z" fill="${PC[S.turn][0]}" stroke="${PC[S.turn][0]}" stroke-width="8" stroke-linejoin="round" opacity="${S.turn&&!S.pal?.25:1}"/>`;
+      o+=`<rect data-m="${c}" x="${ox+c*u}" y="${oy-10}" width="${u}" height="${bh+u*.75+20}" fill="transparent"/>`}
+    if(S.hint!=null){const [x,y]=at(S.hint);o+=twinkle(x,y,.6)}
+    return o}});
+
+addCard('tt','Tic-Tac-Toe',`<rect width="300" height="255" fill="#d9ccff"/><path d="M112 24V231M188 24V231M46 90H254M46 166H254" stroke="#fff" stroke-width="12" stroke-linecap="round"/>${[[74,54,0],[150,128,0],[226,202,0],[226,54,1],[74,128,1]].map(([x,y,p])=>`<g transform="translate(${x},${y}) scale(.56)">${ttPiece(p)}</g>`).join('')}`);
+addCard('c4','Connect Four',`<rect width="300" height="255" fill="#ffe9a8"/><rect x="24" y="22" width="252" height="212" rx="28" fill="#9b7bff" stroke="#7a59e6" stroke-width="5"/>${[0,1,2].map(r=>[0,1,2,3].map(c=>{const v=['..01','.011','0110'][r][c],x=60+c*60,y=62+r*66;return v==='.'?`<circle cx="${x}" cy="${y}" r="25" fill="#efe6ff"/>`:`<g transform="translate(${x},${y}) scale(.52)">${c4Piece(+v)}</g>`}).join('')).join('')}`);
 }
 </script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
